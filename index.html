@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <title>Azbučna Igra - Povezivanje</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background-color: #f7f9fc; 
+            margin: 0; 
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* FIKSIRANI GORNJI PANEL */
+        #zaglavlje {
+            position: sticky;
+            top: 0;
+            width: 100%;
+            background-color: #ffffff;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            z-index: 1000;
+            padding: 10px 0;
+        }
+
+        h1 { margin: 5px 0; font-size: 22px; color: #333; }
+
+        #slike-kontejner {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            max-width: 1000px;
+            margin: 0 auto;
+            min-height: 100px;
+            padding: 10px;
+        }
+
+        .slika {
+            width: 60px;
+            height: 60px;
+            margin: 5px;
+            cursor: grab;
+            background: #fff;
+            border: 2px solid #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            font-size: 35px;
+            transition: transform 0.2s;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .slika:hover { transform: scale(1.1); border-color: #3498db; }
+
+        /* DONJI DEO SA SLOVIMA */
+        #slova-mreža {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 20px;
+            padding: 40px 20px;
+            max-width: 1100px;
+            width: 100%;
+        }
+
+        .slovo-boks {
+            background: #fff;
+            border: 3px solid #e0e0e0;
+            border-radius: 15px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: all 0.3s;
+        }
+
+        .slovo-naslov {
+            font-size: 32px;
+            font-weight: 900;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .drop-zona {
+            width: 70px;
+            height: 70px;
+            border: 2px dashed #ccc;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #fdfdfd;
+        }
+
+        .tano {
+            background-color: #d4edda !important;
+            border-color: #28a745 !important;
+            border-style: solid !important;
+        }
+
+        /* Instrukcija za skrolovanje */
+        .info { font-size: 14px; color: #666; margin-bottom: 5px; }
+    </style>
+</head>
+<body>
+
+    <div id="zaglavlje">
+        <h1>Slovo na slovo 🍎</h1>
+        <p class="info">Prevucite sličicu na boks sa odgovarajućim slovom</p>
+        <div id="slike-kontejner">
+            </div>
+    </div>
+
+    <div id="slova-mreža">
+        </div>
+
+    <script>
+        // Lista pojmova prilagođena našoj azbuci
+        const azbuka = [
+            {s: "A", p: "✈️"}, {s: "B", p: "🍌"}, {s: "V", p: "🚂"}, {s: "G", p: "🎸"},
+            {s: "D", p: "🌳"}, {s: "Đ", p: "🚮"}, {s: "E", p: "🧪"}, {s: "Ž", p: "🐸"},
+            {s: "Z", p: "🐍"}, {s: "I", p: "💉"}, {s: "J", p: "🍏"}, {s: "K", p: "🐴"},
+            {s: "L", p: "🦁"}, {s: "Lj", p: "🥰"}, {s: "M", p: "🐭"}, {s: "N", p: "👃"},
+            {s: "Nj", p: "🐽"}, {s: "O", p: "💭"}, {s: "P", p: "🎁"}, {s: "R", p: "🐟"},
+            {s: "S", p: "🐘"}, {s: "T", p: "🎂"}, {s: "Ć", p: "🦃"}, {s: "U", p: "👂"},
+            {s: "F", p: "🪈"}, {s: "H", p: "🍞"}, {s: "C", p: "🥾"}, {s: "Č", p: "🪥"},
+            {s: "Dž", p: "💰"}, {s: "Š", p: "🎩"}
+        ];
+
+        const slikeKontejner = document.getElementById('slike-kontejner');
+        const mreža = document.getElementById('slova-mreža');
+
+        // Pomešaj redosled sličica u gornjem boksu
+        const pomesaneSlike = [...azbuka].sort(() => Math.random() - 0.5);
+
+        // Generisanje gornjih sličica
+        pomesaneSlike.forEach(item => {
+            const div = document.createElement('div');
+            div.className = 'slika';
+            div.draggable = true;
+            div.innerText = item.p;
+            div.id = "img-" + item.s;
+            
+            // Touch i Mouse događaji za prevlačenje
+            div.addEventListener('dragstart', (e) => {
+                e.dataTransfer.setData('text', item.s);
+            });
+            
+            slikeKontejner.appendChild(div);
+        });
+
+        // Generisanje donjih polja za slova
+        azbuka.forEach(item => {
+            const boks = document.createElement('div');
+            boks.className = 'slovo-boks';
+            
+            boks.innerHTML = `
+                <div class="slovo-naslov">${item.s}</div>
+                <div class="drop-zona" id="drop-${item.s}"></div>
+            `;
+            
+            const zona = boks.querySelector('.drop-zona');
+
+            zona.addEventListener('dragover', (e) => {
+                e.preventDefault();
+            });
+
+            zona.addEventListener('drop', (e) => {
+                e.preventDefault();
+                const podatak = e.dataTransfer.getData('text');
+                
+                if(podatak === item.s) {
+                    const dragElement = document.getElementById("img-" + podatak);
+                    zona.appendChild(dragElement);
+                    zona.classList.add('tano');
+                    dragElement.draggable = false; // Onemogući dalje pomeranje kad je tačno
+                    dragElement.style.cursor = "default";
+                }
+            });
+
+            mreža.appendChild(boks);
+        });
+    </script>
+</body>
+</html>
